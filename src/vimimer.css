@@ -1,0 +1,667 @@
+/* Copied and trimmed from Visimer's website playground. See visimer.LICENSE. */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--site-link);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--site-link-interaction);
+}
+
+/* The live demo embeds the real editor; keep its canvas transparent so the
+   dotted preview background shows through, and center the rendered SVG the
+   way the design's preview pane does. */
+/* the package injects `.mw-canvas { position: relative }` after this sheet,
+   so the fill-the-pane positioning must out-rank it */
+.site-demo-canvas.mw-canvas {
+  --mw-accent: #0e7c6b;
+  position: absolute;
+  inset: 0;
+}
+
+/* Demo source pane — the real @visimer/codemirror binding,
+   restyled to the site palette. Light and dark variants keyed off the shell. */
+.demo-cm {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+}
+.demo-cm .cm-editor {
+  flex: 1;
+  height: 100%;
+  background: var(--base00);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  outline: none;
+}
+.demo-cm .cm-editor.cm-focused {
+  outline: none;
+}
+.demo-cm .cm-scroller {
+  overflow: auto;
+  line-height: 1.7;
+  font-family: inherit;
+  padding: 8px 0;
+}
+.demo-cm .cm-content {
+  color: var(--base05);
+}
+.demo-cm .cm-gutters {
+  background: var(--base01);
+  border-right: none;
+  color: var(--base03);
+  font-size: 11px;
+  padding-left: 6px;
+}
+.demo-cm .cm-activeLineGutter {
+  background: transparent;
+}
+.demo-cm .tok-heading {
+  color: var(--base0d);
+  font-weight: 600;
+  text-decoration: none;
+}
+.demo-cm .tok-keyword {
+  color: var(--base0e);
+}
+.demo-cm .tok-operator,
+.demo-cm .tok-bracket {
+  color: var(--base05);
+}
+.demo-cm .tok-string {
+  color: var(--base0b);
+}
+.demo-cm .tok-comment {
+  color: var(--base03);
+  font-style: italic;
+}
+.demo-cm .tok-number {
+  color: var(--base09);
+}
+.demo-cm .tok-meta {
+  color: var(--base0c);
+}
+
+:root {
+  color-scheme: light;
+  --visimer-light-surface: #fcfaf5;
+}
+body:has(.visimer-site) {
+  background: #080a06;
+}
+body:has(.visimer-playground[data-skin="light"]) {
+  background: var(--visimer-light-surface);
+}
+:root:has(.visimer-site:not(.visimer-playground[data-skin="light"])) {
+  color-scheme: dark;
+}
+.visimer-site {
+  --ink: #f4f8ea;
+  --ink-2: #b8c0af;
+  --ink-3: #a7b09d;
+  --paper: #080a06;
+  --card: #12170c;
+  --line: #303522;
+  --accent: #c7ff00;
+  --accent-tint: #212c0a;
+  --gold: #e9d16f;
+  --gold-tint: #302609;
+  --night: #12170c;
+  --night-2: #303522;
+  --night-fg: #f4f8ea;
+  --mono: "JetBrains Mono", monospace;
+  --visimer-mark: var(--accent);
+  --site-link: var(--ink);
+  --site-link-interaction: var(--accent);
+  --focus-ring: var(--accent);
+  min-height: 100vh;
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: dark;
+}
+:where(.visimer-site) :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.visimer-editor[data-skin="light"],
+.visimer-site .site-demo-canvas {
+  --focus-ring: var(--demo-action);
+}
+.visimer-editor[data-skin="light"] {
+  color-scheme: light;
+}
+.visimer-site ::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+:where(.visimer-site) a:active {
+  color: var(--site-link-interaction);
+}
+.visimer-editor {
+  --pg-border: color-mix(in srgb, var(--base01) 80%, var(--base03));
+  --demo-shell: var(--paper);
+  --demo-pane: var(--base01);
+  --demo-text: var(--base06);
+  --demo-hint: var(--base04);
+  --demo-canvas: var(--base00);
+  --demo-action: var(--base0b);
+  --demo-action-ink: var(--base00);
+  --demo-control-bg: var(--base00);
+  --demo-control-ink: var(--base05);
+  --demo-control-hover: var(--base01);
+  --demo-control-press: var(--base02);
+  --demo-selected-hover: color-mix(in srgb, var(--base0b) 85%, var(--base07));
+  --demo-selected-press: color-mix(in srgb, var(--base0b) 90%, var(--base00));
+  --demo-selection: var(--base02);
+}
+.visimer-editor[data-skin="light"] {
+  --demo-shell: var(--demo-pane);
+  --demo-selected-hover: color-mix(in srgb, var(--base0b) 90%, var(--base00));
+  --demo-selected-press: color-mix(in srgb, var(--base0b) 85%, var(--base07));
+}
+.demo-control {
+  border: 1px solid var(--pg-border);
+  border-radius: 8px;
+  background: var(--demo-control-bg);
+  color: var(--demo-control-ink);
+  font:
+    600 11.5px "Inter",
+    sans-serif;
+  padding: 5px 11px;
+  cursor: pointer;
+}
+.demo-control[data-preset] {
+  font-size: 12.5px;
+  padding: 6px 12px;
+}
+.demo-control-source {
+  padding: 4px 9px;
+}
+.demo-control:hover {
+  border-color: var(--demo-action);
+  background: var(--demo-control-hover);
+  color: var(--demo-action);
+}
+.demo-control:active {
+  background: var(--demo-control-press);
+}
+:is(.demo-control-primary, .demo-control[aria-pressed="true"]) {
+  border-color: var(--demo-action);
+  background: var(--demo-action);
+  color: var(--demo-action-ink);
+}
+:is(.demo-control-primary, .demo-control[aria-pressed="true"]):hover {
+  background: var(--demo-selected-hover);
+}
+:is(.demo-control-primary, .demo-control[aria-pressed="true"]):active {
+  background: var(--demo-selected-press);
+}
+.visimer-site .demo-control:focus-visible {
+  outline-offset: -3px;
+}
+:is(.demo-control-primary, .demo-control[aria-pressed="true"]):focus-visible {
+  --focus-ring: var(--demo-action-ink);
+}
+.visimer-site :is(.site-demo-canvas, .pg-code-pane) {
+  --mw-chrome-bg: var(--demo-control-bg);
+  --mw-chrome-fg: var(--demo-action);
+  --mw-chrome-dim: var(--demo-control-ink);
+  --mw-chrome-border: var(--pg-border);
+  --mw-chrome-hover: var(--demo-control-hover);
+}
+.visimer-site .site-demo-canvas :is(.mw-popover, .mw-plus-menu) {
+  --focus-ring: var(--demo-action);
+}
+.visimer-site
+  .site-demo-canvas
+  :is(.mw-zoom-btn, .mw-popover-btn, .mw-popover-cell, .mw-plus-menu button):active:not(.danger) {
+  background: var(--demo-control-press);
+}
+.visimer-site .site-demo-canvas :is(.mw-popover-btn.active, .mw-lifeline-plus) {
+  background: var(--demo-action);
+  color: var(--demo-action-ink);
+  --focus-ring: var(--demo-action-ink);
+}
+.visimer-site .site-demo-canvas :is(.mw-popover-btn.active, .mw-lifeline-plus):focus-visible {
+  outline-offset: -3px;
+}
+.visimer-site .site-demo-canvas .mw-popover-cell.selected {
+  border-color: var(--demo-action);
+}
+.visimer-editor .demo-cm .cm-content {
+  caret-color: var(--base05);
+}
+.visimer-editor .demo-cm .cm-activeLine {
+  background: var(--demo-control-hover);
+}
+.visimer-editor .demo-cm .cm-activeLineGutter {
+  color: var(--demo-action);
+}
+.visimer-editor .demo-cm .cm-selectionBackground,
+.visimer-editor .demo-cm .cm-editor ::selection {
+  background: var(--demo-selection);
+}
+
+.visimer-playground {
+  --site-link: var(--demo-text);
+  --site-link-interaction: var(--demo-action);
+  --visimer-mark: var(--demo-action);
+  min-height: 0;
+  background: var(--demo-shell);
+  color: var(--demo-text);
+}
+.visimer-playground-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 30;
+  min-width: 170px;
+  padding: 5px;
+  border: 1px solid var(--pg-border);
+  border-radius: 10px;
+  background: var(--demo-control-bg);
+  display: flex;
+  flex-direction: column;
+}
+.visimer-playground-menu[hidden] {
+  display: none;
+}
+.visimer-playground-menu .demo-control {
+  border-color: transparent;
+  text-align: left;
+  font-size: 13px;
+}
+.demo-control[aria-expanded="true"] {
+  border-color: var(--demo-action);
+}
+@media (max-width: 720px) {
+  .visimer-playground-menu {
+    inset-inline: 0 auto;
+  }
+}
+
+.visimer-playground {
+  --pg-split: 44%;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+}
+
+.pg-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--pg-border);
+}
+
+.pg-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pg-brand {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: 15.5px;
+}
+
+.pg-name {
+  field-sizing: content;
+  min-width: 12ch;
+  max-width: 40ch;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--demo-text);
+  font:
+    500 12.5px "JetBrains Mono",
+    monospace;
+  padding: 4px 8px;
+}
+
+.pg-name:hover,
+.pg-name:focus {
+  border-color: var(--pg-border);
+}
+
+.pg-label {
+  font-size: 11.5px;
+  color: var(--demo-hint);
+  font-weight: 500;
+}
+
+.pg-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.pg-samples {
+  position: relative;
+}
+
+#samples,
+.pg-share-btn {
+  height: 28px;
+}
+
+.visimer-playground-menu .pg-menu-title {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 5px 9px 4px;
+}
+
+.pg-logo {
+  display: grid;
+  place-items: center;
+}
+
+.pg-grid {
+  display: grid;
+  grid-template-columns: var(--pg-split) minmax(0, 1fr);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.pg-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--demo-pane);
+}
+
+.pg-divider {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--pg-split) - 4px);
+  z-index: 27;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.pg-divider:hover,
+.pg-divider:active {
+  background: color-mix(in srgb, var(--demo-action) 45%, transparent);
+}
+
+.pg-code-pane {
+  position: relative;
+  border-right: 1px solid var(--pg-border);
+}
+
+.pg-code-pane .pg-copy {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 6;
+}
+
+.pg-done,
+[data-copied] .pg-idle {
+  display: none;
+}
+
+[data-copied] .pg-done {
+  display: inline;
+}
+
+.pg-preview {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.pg-keys {
+  inset: auto 10px 46px auto;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--pg-border);
+  border-radius: 10px;
+  background: var(--demo-control-bg);
+  color: var(--demo-control-ink);
+  font-size: 12.5px;
+}
+
+.pg-keys dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 5px 16px;
+  margin: 0;
+}
+
+.pg-keys dt {
+  color: var(--demo-action);
+  font-family: "JetBrains Mono", monospace;
+}
+
+.pg-keys dd {
+  margin: 0;
+}
+
+.pg-search {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border: 1px solid var(--pg-border);
+  border-radius: 7px;
+  background: var(--demo-control-bg);
+  color: var(--demo-control-ink);
+  font:
+    500 13px "JetBrains Mono",
+    monospace;
+}
+
+.pg-search[hidden] {
+  display: none;
+}
+
+.pg-search input {
+  width: 24ch;
+  border: 0;
+  outline: none !important;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.visimer-site .site-demo-canvas {
+  background-color: var(--demo-canvas);
+}
+
+.visimer-site .site-demo-canvas .mw-popover {
+  top: 10px !important;
+  left: 10px !important;
+  transform: none;
+}
+
+.visimer-site .site-demo-canvas .mw-popover-panel {
+  top: calc(100% + 6px);
+  bottom: auto;
+  left: 0;
+  transform: none;
+}
+
+@media (min-width: 721px) {
+  .pg-toolbar {
+    min-height: 60px;
+  }
+  .pg-title {
+    width: calc(clamp(300px, var(--pg-split), 100% - 592px) - 22px);
+  }
+  .pg-name {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+  .visimer-site .site-demo-canvas .mw-popover {
+    position: fixed;
+    z-index: 26;
+    top: 30px !important;
+    left: clamp(300px, var(--pg-split), 100% - 620px) !important;
+    transform: translateY(-50%);
+  }
+}
+
+.visimer-site
+  .site-demo-canvas
+  :is([data-mw-entity]:hover, [data-mw-entity].mw-selected, [data-mw-entity].mw-connect-source),
+.visimer-site .site-demo-canvas [data-mw-hit-overlay]:hover + [data-mw-entity] {
+  filter: none !important;
+}
+
+.visimer-site
+  .site-demo-canvas
+  :is(
+    [data-mw-entity]:hover,
+    .mw-selected,
+    .mw-connect-source,
+    [data-mw-hit-overlay]:hover + [data-mw-entity]
+  ):is(path:not([data-mw-hit-overlay]), line, rect),
+.visimer-site
+  .site-demo-canvas
+  :is([data-mw-entity]:hover, .mw-selected, .mw-connect-source)
+  > :is(rect, circle, ellipse, polygon, path, .label-container, .outer-path),
+.visimer-site
+  .site-demo-canvas
+  :is([data-mw-entity]:hover, .mw-selected, .mw-connect-source)
+  > :is(.label-container, .outer-path)
+  path {
+  stroke: color-mix(in srgb, var(--demo-action) 70%, var(--pg-border)) !important;
+  stroke-width: var(--highlight-width, 2px) !important;
+}
+
+.visimer-site
+  .site-demo-canvas
+  [data-mw-entity^="node:"]:is(:hover, .mw-selected, .mw-connect-source):not(
+    :has([contenteditable])
+  )
+  > :is(rect, circle, ellipse, polygon, path, .label-container, .outer-path),
+.visimer-site
+  .site-demo-canvas
+  [data-mw-entity^="node:"]:is(:hover, .mw-selected, .mw-connect-source):not(
+    :has([contenteditable])
+  )
+  > :is(.label-container, .outer-path)
+  path {
+  fill: color-mix(in srgb, var(--demo-action) 18%, var(--demo-canvas)) !important;
+}
+
+.visimer-site
+  .site-demo-canvas
+  [data-mw-entity^="edge:"]:is(:hover, .mw-selected):not(:has([contenteditable]))
+  :is(span, p) {
+  color: var(--demo-action) !important;
+}
+
+.visimer-site
+  .site-demo-canvas
+  [data-mw-entity^="edge:"]:is(:hover, .mw-selected):not(:has([contenteditable]))
+  :is(text, tspan) {
+  fill: var(--demo-action) !important;
+}
+
+.visimer-site .site-demo-canvas [data-mw-entity]:has([contenteditable]) {
+  --highlight-width: 1px;
+}
+
+.visimer-site :is(.site-demo-canvas, .cm-content):focus-visible {
+  outline: none;
+}
+
+.pg-pane {
+  position: relative;
+}
+
+.pg-pane:focus-within::after {
+  content: "";
+  position: absolute;
+  inset: -1px 0 0;
+  z-index: 25;
+  border: 1px solid color-mix(in srgb, var(--demo-action) 45%, var(--pg-border));
+  border-width: 1px 1px 0 0;
+  pointer-events: none;
+}
+
+.pg-code-pane ~ .pg-pane:focus-within::after {
+  left: -1px;
+  border-width: 1px 0 0 1px;
+}
+
+.site-demo-canvas :is(.mw-popover-btn, .mw-popover-cell)[data-key] {
+  position: relative;
+  padding-bottom: 15px;
+}
+
+.site-demo-canvas .mw-popover-btn[data-key] {
+  height: 42px;
+}
+
+.site-demo-canvas [data-key]::after {
+  content: attr(data-key);
+  position: absolute;
+  inset: auto 0 2px;
+  text-align: center;
+  font:
+    600 10px "JetBrains Mono",
+    monospace;
+  color: var(--demo-action);
+}
+
+@media (max-width: 720px) {
+  .pg-toolbar {
+    flex-direction: column;
+    align-items: stretch !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+  .pg-controls button,
+  .pg-controls span {
+    flex: none;
+    white-space: nowrap;
+  }
+  .pg-controls {
+    gap: 8px !important;
+    margin-left: 0 !important;
+  }
+  .pg-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: 190px minmax(0, 1fr);
+  }
+  .pg-divider {
+    display: none;
+  }
+  .pg-code-pane {
+    border-right: none !important;
+    border-bottom: 1px solid var(--pg-border, #e6e0d4);
+  }
+  .pg-share-btn {
+    order: -1;
+  }
+}

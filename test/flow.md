@@ -1,5 +1,0 @@
-- request
-  - respond: cache hit
-  - fetch: cache miss
-    - respond: ok
-    - error: fail
