@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@davidbrackbill/mid",
+      "name": "@davidbrackbill/vimmer",
       "dependencies": {
         "@codemirror/commands": "^6",
         "@codemirror/language": "^6",

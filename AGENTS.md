@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Notes for working on vimimer. The code says what it does; this file covers what it
+Notes for working on vimmer. The code says what it does; this file covers what it
 doesn't.
 
 ## Layout
@@ -15,7 +15,7 @@ doesn't.
   throws on overlapping edits when the source has no final newline.
 - `src/playground.ts`: the page chrome: samples, theme, share and the `#code=`
   URL, which is where the source and name are saved.
-- `src/hash.ts`, `src/samples.ts`, `src/theme.ts`, `src/vimimer.css` and the
+- `src/hash.ts`, `src/samples.ts`, `src/theme.ts`, `src/vimmer.css` and the
   header logo follow Visimer's website playground; see `src/visimer.LICENSE`.
 - `src/editor.ts`: the canvas and source pane. The canvas is `@visimer/dom`'s
   `MermaidCanvasView`, and the source pane is `@visimer/codemirror`.

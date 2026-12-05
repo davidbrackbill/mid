@@ -1,5 +1,5 @@
 {
-  "name": "@davidbrackbill/vimimer",
+  "name": "@davidbrackbill/vimmer",
   "version": "0.1.0",
   "description": "A keyboard-first visual editor for Mermaid flowcharts.",
   "keywords": [
@@ -9,15 +9,15 @@
     "mermaid",
     "visimer"
   ],
-  "homepage": "https://github.com/davidbrackbill/mid",
+  "homepage": "https://github.com/davidbrackbill/vimmer",
   "bugs": {
-    "url": "https://github.com/davidbrackbill/mid/issues"
+    "url": "https://github.com/davidbrackbill/vimmer/issues"
   },
   "license": "MIT",
   "author": "David Brackbill (https://github.com/davidbrackbill)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/davidbrackbill/mid.git"
+    "url": "git+https://github.com/davidbrackbill/vimmer.git"
   },
   "type": "module",
   "scripts": {

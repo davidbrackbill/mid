@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 
-const dir = mkdtempSync(`${tmpdir()}/vimimer-hook-`);
+const dir = mkdtempSync(`${tmpdir()}/vimmer-hook-`);
 afterAll(() => rmSync(dir, { recursive: true }));
 
 async function run(name: string, source: string) {

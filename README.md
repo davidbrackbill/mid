@@ -1,4 +1,4 @@
-# vimimer
+# vimmer
 
 A keyboard-first visual editor for Mermaid flowcharts, built on
 [Visimer](https://github.com/inkeep/visimer). The source sits beside the drawn
