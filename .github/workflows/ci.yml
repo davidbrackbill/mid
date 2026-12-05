@@ -16,5 +16,5 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Lint + typecheck + tests
         run: bun run check
-      - name: Build standalone binary
-        run: bun run build && bun run web:build
+      - name: Build web editor
+        run: bun run web:build
